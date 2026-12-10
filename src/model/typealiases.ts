@@ -12,11 +12,16 @@ export type PlacementInfo = {
     size: number;
 };
 
+export type PlacementInfoWithSubdivisions = PlacementInfo & {
+    subdivisions: number;
+};
+
 
 export type CellCreator = (placementInfo: PlacementInfo) => Cell;
-export type SegmentedCellCreator =
-    (insertionPoint: Coordinate, angleInDegrees: number, sideLength: number, numberOfSideSegments: number) => Cell;
+export type SegmentedCellCreator = (placementInfo: PlacementInfoWithSubdivisions) => Cell;
 
 export type SimpleGridCreator = (newInsertionPoint: Coordinate) => Grid;
 export type GridCreator = (placementInfo: PlacementInfo) => Grid;
+export type SegmentedGridCreator = (placementInfo: PlacementInfoWithSubdivisions) => Grid;
+
 export type RegionCreator<T extends Region<T>> = (placementInfo: PlacementInfo) => T;

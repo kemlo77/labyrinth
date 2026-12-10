@@ -1,6 +1,6 @@
 import { Grid } from '../../grid';
-import { RegularShapedGridProperties } from './regularshapedgridproperties';
+import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
 
 export interface RegularShapedGridFactory {
-    createGrid(gridProperties: RegularShapedGridProperties): Grid;
+    createGrid(placementInfo: PlacementInfoWithSubdivisions): Grid;
 }

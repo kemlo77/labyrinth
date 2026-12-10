@@ -4,42 +4,41 @@ import { stepInDirection, stepLeft, stepRight, stepUp } from '../../vector/vecto
 import { Cell } from '../../cell/cell';
 import { Grid } from '../grid';
 import type { Region } from '../region';
-import type { RegionCreator } from '../../typealiases';
-import { RegularShapedGridProperties } from '../gridfactories/regular_shaped_grids/regularshapedgridproperties';
+import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../typealiases';
 import { GridAssembler } from './gridassembler';
 
 export class HexagonGridAssembler<T extends Region<T>> extends GridAssembler<T> {
 
     createGrid(
-        gridProperties: RegularShapedGridProperties,
+        placementInfo: PlacementInfoWithSubdivisions,
         pointyTopCreator: RegionCreator<T>,
         pointyBottomCreator: RegionCreator<T>
     ): Grid {
         const regionGrid: T[][] =
-            this.createRegionMatrix(gridProperties, pointyTopCreator, pointyBottomCreator);
+            this.createRegionMatrix(placementInfo, pointyTopCreator, pointyBottomCreator);
         this.establishNeighbourRelationsInMatrix(regionGrid);
 
         const cells: Cell[] = regionGrid.flatMap(row => row.map(region => region.getCells())).flat();
         const startCell: Cell = cells[0];
         const endCell: Cell = cells[cells.length - 1];
 
-        const center: Coordinate = this.calculateGridCenter(gridProperties);
+        const center: Coordinate = this.calculateGridCenter(placementInfo);
 
         return new Grid(cells, startCell, endCell, center);
     }
 
     private createRegionMatrix(
-        gridProperties: RegularShapedGridProperties,
+        placementInfo: PlacementInfoWithSubdivisions,
         pointyTopCreator: RegionCreator<T>,
         pointyBottomCreator: RegionCreator<T>
     ): T[][] {
 
-        const angle: number = gridProperties.angle;
-        const regionWidth: number = gridProperties.lengthOfEdgeSegments;
-        const numberOfEdgeSegments: number = gridProperties.numberOfEdgeSegments;
+        const angle: number = placementInfo.angle;
+        const regionWidth: number = placementInfo.size;
+        const numberOfEdgeSegments: number = placementInfo.subdivisions;
         const gridSideWidth: number = numberOfEdgeSegments * regionWidth;
         const regionHeight: number = regionWidth * Math.sqrt(3) / 2;
-        const firstInsertionPoint: Coordinate = gridProperties.insertionPoint;
+        const firstInsertionPoint: Coordinate = placementInfo.insertionPoint;
 
         const stepTriangleHeightUp: Vector = stepUp(regionHeight).newRotatedVector(angle);
         const stepHalfRegionWidthRight: Vector = stepRight(regionWidth / 2).newRotatedVector(angle);
@@ -52,11 +51,11 @@ export class HexagonGridAssembler<T extends Region<T>> extends GridAssembler<T> 
         const regionRows: T[][] = [];
 
         //bottom half of hexagon
-        for (let rowIndex: number = 0; rowIndex < gridProperties.numberOfEdgeSegments; rowIndex++) {
+        for (let rowIndex: number = 0; rowIndex < placementInfo.subdivisions; rowIndex++) {
             const rowInsertionPoint: Coordinate = firstInsertionPoint
                 .stepToNewCoordinate(stepTriangleHeightUp.times(rowIndex))
                 .stepToNewCoordinate(stepHalfRegionWidthLeft.times(rowIndex));
-            const numberOfPointyTopTriangles: number = gridProperties.numberOfEdgeSegments + rowIndex;
+            const numberOfPointyTopTriangles: number = placementInfo.subdivisions + rowIndex;
 
             const rowOfRegions: T[] = this.createPointyBottomFirstRowOfTriangles(
                 rowInsertionPoint,
@@ -72,11 +71,11 @@ export class HexagonGridAssembler<T extends Region<T>> extends GridAssembler<T> 
         }
 
         //upper half of hexagon
-        for (let rowIndex: number = 0; rowIndex < gridProperties.numberOfEdgeSegments; rowIndex++) {
+        for (let rowIndex: number = 0; rowIndex < placementInfo.subdivisions; rowIndex++) {
             const rowInsertionPoint: Coordinate = secondInsertionPoint
                 .stepToNewCoordinate(stepTriangleHeightUp.times(rowIndex))
                 .stepToNewCoordinate(stepHalfRegionWidthRight.times(rowIndex));
-            const numberOfPointyTopTriangles: number = gridProperties.numberOfEdgeSegments * 2 - rowIndex;
+            const numberOfPointyTopTriangles: number = placementInfo.subdivisions * 2 - rowIndex;
 
             const rowOfRegions: T[] = this.createPointyTopFirstRowOfTriangles(
                 rowInsertionPoint,
@@ -133,11 +132,11 @@ export class HexagonGridAssembler<T extends Region<T>> extends GridAssembler<T> 
     }
 
 
-    private calculateGridCenter(gridProperties: RegularShapedGridProperties): Coordinate {
-        const angle: number = gridProperties.angle;
-        const regionWidth: number = gridProperties.lengthOfEdgeSegments;
-        const gridSideWidth: number = gridProperties.numberOfEdgeSegments * regionWidth;
-        const insertionPoint: Coordinate = gridProperties.insertionPoint;
+    private calculateGridCenter(placementInfo: PlacementInfoWithSubdivisions): Coordinate {
+        const angle: number = placementInfo.angle;
+        const gridSideWidth: number = placementInfo.size;
+        const regionWidth: number = gridSideWidth / placementInfo.subdivisions;
+        const insertionPoint: Coordinate = placementInfo.insertionPoint;
         const stepToGridCenter: Vector = stepInDirection(60, gridSideWidth)
             .newRotatedVector(angle);
 

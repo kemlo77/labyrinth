@@ -26,7 +26,12 @@ export class SierpinskySquareGridFactory {
             SegmentedCellCreatorFactory.makeSegmentedCellCreator('square');
 
         if (iterations === 0) {
-            const cell: Cell = createSquareCell(insertionPoint, angle, sideLength, 1);
+            const cell: Cell = createSquareCell({
+                insertionPoint,
+                angle,
+                size: sideLength,
+                subdivisions: 1
+            });
             return Grid.fromSingleCell(cell);
         }
 
@@ -49,12 +54,12 @@ export class SierpinskySquareGridFactory {
         };
 
         const createMiddle: SimpleGridCreator = (newInsertionPoint: Coordinate) => {
-            const middleCell: Cell = createSquareCell(
-                newInsertionPoint,
-                angle,
-                sideLength / 3,
-                Math.pow(3, iterations - 1)
-            );
+            const middleCell: Cell = createSquareCell({
+                insertionPoint: newInsertionPoint,
+                angle: angle,
+                size: sideLength / 3,
+                subdivisions: Math.pow(3, iterations - 1)
+            });
             return Grid.fromSingleCell(middleCell);
         };
 

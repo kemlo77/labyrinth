@@ -2,7 +2,7 @@ import { Coordinate } from '../coordinate';
 import { stepRight, stepUp, stepInDirection, stepLeft } from '../vector/vectorcreator';
 import { Cell } from './cell';
 import { CellBuilder } from './cellbuilder';
-import type { SegmentedCellCreator } from '../typealiases';
+import type { PlacementInfoWithSubdivisions, SegmentedCellCreator } from '../typealiases';
 
 export class SegmentedCellCreatorFactory {
 
@@ -21,41 +21,35 @@ export class SegmentedCellCreatorFactory {
     }
 
     private static createSegmentedSquareCell(
-        insertionPoint: Coordinate,
-        angleInDegrees: number,
-        sideLength: number,
-        numberOfSideSegments: number
+        placementInfo: PlacementInfoWithSubdivisions
     ): Cell {
-        const center: Coordinate = insertionPoint.stepToNewCoordinate(
-            stepRight(sideLength / 2).thenTake(stepUp(sideLength / 2))
+        const center: Coordinate = placementInfo.insertionPoint.stepToNewCoordinate(
+            stepRight(placementInfo.size / 2).thenTake(stepUp(placementInfo.size / 2))
         );
 
-        return new CellBuilder().setStartingPoint(insertionPoint)
-            .addStepToNextVertice(stepRight(sideLength))
-            .addStepToNextVertice(stepUp(sideLength))
-            .addStepToNextVertice(stepLeft(sideLength))
-            .numberOfSubdivisionsPerSegment(numberOfSideSegments)
+        return new CellBuilder().setStartingPoint(placementInfo.insertionPoint)
+            .addStepToNextVertice(stepRight(placementInfo.size))
+            .addStepToNextVertice(stepUp(placementInfo.size))
+            .addStepToNextVertice(stepLeft(placementInfo.size))
+            .numberOfSubdivisionsPerSegment(placementInfo.subdivisions)
             .defineCenter(center)
-            .rotateAroundStartingPoint(angleInDegrees)
+            .rotateAroundStartingPoint(placementInfo.angle)
             .build();
     }
 
     private static createSegmentedTriangleCell(
-        insertionPoint: Coordinate,
-        angleInDegrees: number,
-        sideLength: number,
-        numberOfSideSegments: number
+        placementInfo: PlacementInfoWithSubdivisions
     ): Cell {
-        const triangleHeight: number = sideLength * Math.sqrt(3) / 2;
-        const center: Coordinate = insertionPoint
-            .stepToNewCoordinate(stepRight(sideLength / 2).thenTake(stepUp(triangleHeight / 3)));
+        const triangleHeight: number = placementInfo.size * Math.sqrt(3) / 2;
+        const center: Coordinate = placementInfo.insertionPoint
+            .stepToNewCoordinate(stepRight(placementInfo.size / 2).thenTake(stepUp(triangleHeight / 3)));
 
-        return new CellBuilder().setStartingPoint(insertionPoint)
-            .addStepToNextVertice(stepRight(sideLength))
-            .addStepToNextVertice(stepInDirection(120, sideLength))
-            .numberOfSubdivisionsPerSegment(numberOfSideSegments)
+        return new CellBuilder().setStartingPoint(placementInfo.insertionPoint)
+            .addStepToNextVertice(stepRight(placementInfo.size))
+            .addStepToNextVertice(stepInDirection(120, placementInfo.size))
+            .numberOfSubdivisionsPerSegment(placementInfo.subdivisions)
             .defineCenter(center)
-            .rotateAroundStartingPoint(angleInDegrees)
+            .rotateAroundStartingPoint(placementInfo.angle)
             .build();
     }
 }

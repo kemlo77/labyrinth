@@ -9,7 +9,6 @@ import { Coordinate } from '../coordinate';
 import { RectangularGridProperties } from './gridfactories/rectangular_grids/rectangulargridproperties';
 import { SwedishFlagGridFactory } from './gridfactories/complex_grids/swedishflaggridfactory';
 import { ComplexGridProperties } from './gridfactories/complex_grids/complexgridproperties';
-import { RegularShapedGridProperties } from './gridfactories/regular_shaped_grids/regularshapedgridproperties';
 import { TriangularGridFactory }
     from './gridfactories/regular_shaped_grids/triangulargridfactory';
 import { SquareGridFactory } from './gridfactories/regular_shaped_grids/squaregridfactory';
@@ -23,10 +22,11 @@ import { MazeGridFactory } from './gridfactories/complex_grids/mazegridfactory';
 import { TrailGridFactory } from './gridfactories/complex_grids/trailgridfactory';
 import { TiltedTrailGridFactory } from './gridfactories/complex_grids/tiltedtrailgridfactory';
 import { GridFragmentCreatorFactory } from './gridfragments/gridfragmentcreatorfactory';
-import type { SegmentedCellCreator, GridCreator, CellCreator } from '../typealiases';
+import type { SegmentedCellCreator, GridCreator, CellCreator, PlacementInfoWithSubdivisions } from '../typealiases';
 import { SegmentedCellCreatorFactory } from '../cell/segmentedcellcreatorfactory';
 import type { Cell } from '../cell/cell';
 import { CellCreatorFactory } from '../cell/cellcreatorfactory';
+import { TriangularMazeGridFactory } from './gridfactories/complex_grids/triangularmazegridfactory';
 
 export class GridSupplier {
 
@@ -59,7 +59,12 @@ export class GridSupplier {
         if (gridType === 'test-segmented-cell') {
             const cellCreator: SegmentedCellCreator = SegmentedCellCreatorFactory
                 .makeSegmentedCellCreator('square');
-            const cell: Cell = cellCreator(new Coordinate(100, 200), 20, 200, 3);
+            const cell: Cell = cellCreator({
+                insertionPoint: new Coordinate(100, 200),
+                angle: 20,
+                size: 200,
+                subdivisions: 3
+            });
             return Grid.fromSingleCell(cell);
         }
 
@@ -70,55 +75,66 @@ export class GridSupplier {
         }
 
         if (gridType === 'triangular') {
-            const gridProperties: RegularShapedGridProperties =
-                new RegularShapedGridProperties(insertionPoint, 24, 30);
-            return new TriangularGridFactory().createGrid(gridProperties);
+            return new TriangularGridFactory().createGrid({
+                insertionPoint: insertionPoint,
+                angle: 0,
+                subdivisions: 24,
+                size: 720
+            });
         }
 
         if (gridType === 'square') {
-            const gridProperties: RegularShapedGridProperties =
-                new RegularShapedGridProperties(insertionPoint, 20, 30);
-            return new SquareGridFactory().createGrid(gridProperties);
+            return new SquareGridFactory().createGrid({
+                insertionPoint: insertionPoint,
+                angle: 0,
+                subdivisions: 20,
+                size: 600
+            });
         }
 
 
 
         if (gridType === 'hexagonal') {
-            const gridProperties: RegularShapedGridProperties = this.getLargeHexagonGridProperties(insertionPoint);
+            const gridPlacementInfo: PlacementInfoWithSubdivisions =
+                this.getLargeHexagonPlacementInfo(insertionPoint);
             return new LargeHexagonGridFactory()
-                .createGridWithNamedCellElements(gridProperties, 'equilateral-triangular-cell');
+                .createGridWithNamedCellElements(gridPlacementInfo, 'equilateral-triangular-cell');
         }
 
         if (gridType === 'triakisHexagonal') {
-            const gridProperties: RegularShapedGridProperties = this.getLargeHexagonGridProperties(insertionPoint);
+            const gridPlacementInfo: PlacementInfoWithSubdivisions = this.getLargeHexagonPlacementInfo(insertionPoint);
             return new LargeHexagonGridFactory()
-                .createGridWithNamedGridElements(gridProperties, 'triakis-triangle-grid-fragment');
+                .createGridWithNamedGridElements(gridPlacementInfo, 'triakis-triangle-grid-fragment');
         }
 
         if (gridType === 'kiteHexagonal') {
-            const gridProperties: RegularShapedGridProperties = this.getLargeHexagonGridProperties(insertionPoint);
+            const gridPlacementInfo: PlacementInfoWithSubdivisions = this.getLargeHexagonPlacementInfo(insertionPoint);
             return new LargeHexagonGridFactory()
-                .createGridWithNamedGridElements(gridProperties, 'kite-triangle-grid-fragment');
+                .createGridWithNamedGridElements(gridPlacementInfo, 'kite-triangle-grid-fragment');
         }
         if (gridType === 'halfHexagonsInHexagon') {
-            const gridProperties: RegularShapedGridProperties = this.getLargeHexagonGridProperties(insertionPoint);
+            const gridPlacementInfo: PlacementInfoWithSubdivisions = this.getLargeHexagonPlacementInfo(insertionPoint);
             return new LargeHexagonGridFactory()
-                .createGridWithNamedGridElements(gridProperties, 'reversed-half-hexagon-triangle-grid-fragment');
+                .createGridWithNamedGridElements(gridPlacementInfo, 'reversed-half-hexagon-triangle-grid-fragment');
         }
 
         if (gridType === 'alternateHalfHexagonsInHexagon') {
-            const gridProperties: RegularShapedGridProperties = this.getLargeHexagonGridProperties(insertionPoint);
+            const gridPlacementInfo: PlacementInfoWithSubdivisions = this.getLargeHexagonPlacementInfo(insertionPoint);
             return new LargeHexagonGridFactory()
                 .createGridWithNamedGridElements(
-                    gridProperties,
+                    gridPlacementInfo,
                     'reversed-half-hexagon-triangle-grid-fragment',
                     'half-hexagon-triangle-grid-fragment'
                 );
         }
 
         if (gridType === 'rhomboid') {
-            const gridProperties: RegularShapedGridProperties = new RegularShapedGridProperties(insertionPoint, 21, 30);
-            return new RhomboidGridFactory().createGrid(gridProperties);
+            return new RhomboidGridFactory().createGrid({
+                insertionPoint: insertionPoint,
+                size: 650,
+                subdivisions: 21,
+                angle: 0
+            });
         }
 
 
@@ -173,7 +189,21 @@ export class GridSupplier {
         }
 
         if (gridType === 'mazeInMaze') {
-            return new MazeGridFactory().createGrid(insertionPoint, 9, 8, 8, 8);
+            return new MazeGridFactory().createGrid({
+                insertionPoint,
+                angle: 0,
+                subdivisions: 8,
+                size: 65
+            });
+        }
+
+        if (gridType === 'triangularMazeInMaze') {
+            return new TriangularMazeGridFactory().createGrid({
+                insertionPoint,
+                angle: 0,
+                subdivisions: 9,
+                size: 75
+            });
         }
 
         if (gridType === 'spiralMaze') {
@@ -200,13 +230,16 @@ export class GridSupplier {
         return new RectangularGridProperties(insertionPoint, horizontalSegments, verticalSegments, cellWidth);
     }
 
-    private static getLargeHexagonGridProperties(insertionPoint: Coordinate): RegularShapedGridProperties {
+    private static getLargeHexagonPlacementInfo(insertionPoint: Coordinate): PlacementInfoWithSubdivisions {
         const numberOfEdgeSegments: number = 9;
         const lengthOfEdgeSegments: number = 40;
         const adjustedInsertionPoint: Coordinate =
             insertionPoint.stepToNewCoordinate(stepRight(numberOfEdgeSegments * lengthOfEdgeSegments / 2));
-        const gridProperties: RegularShapedGridProperties =
-            new RegularShapedGridProperties(adjustedInsertionPoint, numberOfEdgeSegments, lengthOfEdgeSegments);
-        return gridProperties;
+        return {
+            insertionPoint: adjustedInsertionPoint,
+            angle: 0,
+            subdivisions: numberOfEdgeSegments,
+            size: lengthOfEdgeSegments
+        };
     }
 }

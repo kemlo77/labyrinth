@@ -4,37 +4,35 @@ import { stepRight, stepUp } from '../../vector/vectorcreator';
 import { Cell } from '../../cell/cell';
 import { Grid } from '../grid';
 import type { Region } from '../region';
-import type { RegionCreator } from '../../typealiases';
-import { RegularShapedGridProperties } from '../gridfactories/regular_shaped_grids/regularshapedgridproperties';
+import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../typealiases';
 import { GridAssembler } from './gridassembler';
 
 export class TriangularGridAssembler<T extends Region<T>> extends GridAssembler<T> {
 
     createGrid(
-        gridProperties: RegularShapedGridProperties,
+        placementInfo: PlacementInfoWithSubdivisions,
         pointyTopCreator: RegionCreator<T>,
         pointyBottomCreator: RegionCreator<T>
     ): Grid {
         const regionGrid: T[][] =
-            this.createRegionMatrix(gridProperties, pointyTopCreator, pointyBottomCreator);
+            this.createRegionMatrix(placementInfo, pointyTopCreator, pointyBottomCreator);
         this.establishNeighbourRelationsInMatrix(regionGrid);
 
         const cells: Cell[] = regionGrid.flatMap(row => row.map(region => region.getCells())).flat();
         const startCell: Cell = cells[0];
         const endCell: Cell = cells[cells.length - 1];
-        const center: Coordinate = this.calculateGridCenter(gridProperties);
+        const center: Coordinate = this.calculateGridCenter(placementInfo);
 
         return new Grid(cells, startCell, endCell, center);
     }
 
     private calculateGridCenter(
-        gridProperties: RegularShapedGridProperties
+        placementInfo: PlacementInfoWithSubdivisions,
     ): Coordinate {
-        const angle: number = gridProperties.angle;
-        const regionWidth: number = gridProperties.lengthOfEdgeSegments;
-        const gridBaseWidth: number = gridProperties.numberOfEdgeSegments * regionWidth;
+        const angle: number = placementInfo.angle;
+        const gridBaseWidth: number = placementInfo.size;
         const gridHeight: number = (gridBaseWidth * Math.sqrt(3)) / 2;
-        const insertionPoint: Coordinate = gridProperties.insertionPoint;
+        const insertionPoint: Coordinate = placementInfo.insertionPoint;
         const stepToGridCenter: Vector = stepRight(gridBaseWidth / 2)
             .thenTake(stepUp(gridHeight / 3))
             .newRotatedVector(angle);
@@ -43,13 +41,13 @@ export class TriangularGridAssembler<T extends Region<T>> extends GridAssembler<
     }
 
     private createRegionMatrix(
-        gridProperties: RegularShapedGridProperties,
+        placementInfo: PlacementInfoWithSubdivisions,
         pointyTopCreator: RegionCreator<T>,
         pointyBottomCreator: RegionCreator<T>
     ): T[][] {
-        const firstInsertionPoint: Coordinate = gridProperties.insertionPoint;
-        const angle: number = gridProperties.angle;
-        const regionWidth: number = gridProperties.lengthOfEdgeSegments;
+        const firstInsertionPoint: Coordinate = placementInfo.insertionPoint;
+        const angle: number = placementInfo.angle;
+        const regionWidth: number = placementInfo.size / placementInfo.subdivisions;
         const regionHeight: number = regionWidth * Math.sqrt(3) / 2;
 
         const stepTriangleHeightUp: Vector = stepUp(regionHeight).newRotatedVector(angle);
@@ -57,11 +55,11 @@ export class TriangularGridAssembler<T extends Region<T>> extends GridAssembler<
 
         const regionRows: T[][] = [];
 
-        for (let rowIndex: number = 0; rowIndex < gridProperties.numberOfEdgeSegments; rowIndex++) {
+        for (let rowIndex: number = 0; rowIndex < placementInfo.subdivisions; rowIndex++) {
             const rowInsertionPoint: Coordinate = firstInsertionPoint
                 .stepToNewCoordinate(stepTriangleHeightUp.times(rowIndex))
                 .stepToNewCoordinate(stepHalfRegionWidthRight.times(rowIndex));
-            const numberOfPointyTopTriangles: number = gridProperties.numberOfEdgeSegments - rowIndex;
+            const numberOfPointyTopTriangles: number = placementInfo.subdivisions - rowIndex;
 
             const regionRow: T[] = this.createPointyTopFirstRowOfTriangles(
                 rowInsertionPoint,

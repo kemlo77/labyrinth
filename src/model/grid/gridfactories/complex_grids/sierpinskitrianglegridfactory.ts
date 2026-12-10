@@ -25,7 +25,12 @@ export class SierpinskiTriangleGridFactory {
             SegmentedCellCreatorFactory.makeSegmentedCellCreator('triangular');
 
         if (iterations === 0) {
-            const cell: Cell = createTriangleCell(insertionPoint, angle, sideLength, 1);
+            const cell: Cell = createTriangleCell({
+                insertionPoint,
+                angle,
+                size: sideLength,
+                subdivisions: 1
+            });
             return Grid.fromSingleCell(cell);
         }
 
@@ -44,7 +49,12 @@ export class SierpinskiTriangleGridFactory {
 
         const createMiddle: SimpleGridCreator = (newInsertionPoint: Coordinate) => {
             const middleCell: Cell =
-                createTriangleCell(newInsertionPoint, angle + 60, halfWidth, Math.pow(2, iterations - 1));
+                createTriangleCell({
+                    insertionPoint: newInsertionPoint,
+                    angle: angle + 60,
+                    size: halfWidth,
+                    subdivisions: Math.pow(2, iterations - 1)
+                });
             return Grid.fromSingleCell(middleCell);
         };
 
