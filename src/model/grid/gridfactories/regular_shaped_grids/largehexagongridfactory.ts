@@ -1,7 +1,7 @@
 import { Cell } from '../../../cell/cell';
 import { CellCreatorFactory } from '../../../cell/cellcreatorfactory';
 import { Grid } from '../../grid';
-import { HexagonGridAssembler } from '../../gridassemblers/hexagongridassembler';
+import { HexagonGridAssembler } from '../../gridassemblers/regular_shape_grid_assemblers/hexagongridassembler';
 import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../../typealiases';
 import { GridFragmentCreatorFactory } from '../../gridfragments/gridfragmentcreatorfactory';
 import type { RegularShapedGridFactory } from './regularshapedgridfactory.interface';

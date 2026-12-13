@@ -1,11 +1,11 @@
 import { Coordinate } from '../../../coordinate';
-import { stepRight, stepDown } from '../../../vector/vectorcreator';
+import { stepRight } from '../../../vector/vectorcreator';
 import { Cell } from '../../../cell/cell';
 import { Grid } from '../../grid';
-import { RectangularGridProperties } from '../rectangular_grids/rectangulargridproperties';
-import { StandardGridFactory } from '../rectangular_grids/standardgridfactory';
-import { TriangularGridFactory } from '../regular_shaped_grids/triangulargridfactory';
+import { RectangularGridProperties } from '../../gridfactories/rectangular_grids/rectangulargridproperties';
+import { StandardGridFactory } from '../../gridfactories/rectangular_grids/standardgridfactory';
 import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
+import type { GridShapeCreatorStrategy } from './gridshapecreatorstrategy.interface';
 
 interface MazeBuildConfig {
     placementInfo: PlacementInfoWithSubdivisions;
@@ -21,24 +21,26 @@ interface MazeBuildState {
     endCell: Cell;
 }
 
-export class TriangularMazeGridFactory {
-    private readonly defaultGridOffset = 1;
+export class MazeGridAssembler {
 
     constructor(
+        private shapeStrategy: GridShapeCreatorStrategy,
         private readonly standardGridFactory: StandardGridFactory = new StandardGridFactory(),
-        private readonly triangularGridFactory: TriangularGridFactory = new TriangularGridFactory()
     ) { }
 
-    createGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
-        const templateGrid = this.createTemplateMaze(placementInfo.subdivisions, placementInfo.angle);
-        const seedGrid = this.createSeedGrid(placementInfo);
+    setStrategy(strategy: GridShapeCreatorStrategy): void {
+        this.shapeStrategy = strategy;
+    }
+
+    createGrid(placementInfo: PlacementInfoWithSubdivisions, templateGrid: Grid, gridOffset: number): Grid {
+        const seedGrid = this.shapeStrategy.createSeedGrid(placementInfo);
 
         const cellSize: number = placementInfo.size / placementInfo.subdivisions;
         const config: MazeBuildConfig = {
             placementInfo: placementInfo,
             cellSize: cellSize,
-            gridOffset: this.defaultGridOffset,
-            gridOffsetDistance: this.defaultGridOffset * cellSize,
+            gridOffset: gridOffset,
+            gridOffsetDistance: gridOffset * cellSize,
             endCell: templateGrid.endCell,
         };
 
@@ -61,23 +63,6 @@ export class TriangularMazeGridFactory {
         return new Grid(state.cells, state.startCell, state.endCell);
     }
 
-    private createTemplateMaze(numberOfEdgeSegments: number, angle: number): Grid {
-        const templateGrid = this.triangularGridFactory.createGrid({
-            insertionPoint: new Coordinate(0, 0),
-            angle: angle,
-            subdivisions: numberOfEdgeSegments,
-            size: 100 // Arbitrary size for the template grid
-        });
-        templateGrid.generateMaze();
-        return templateGrid;
-    }
-
-    private createSeedGrid(
-        placementInfo: PlacementInfoWithSubdivisions
-    ): Grid {
-        return this.triangularGridFactory.createGrid(placementInfo);
-    }
-
     private appendGridBranch(
         previousGrid: Grid,
         previousTemplateCell: Cell,
@@ -86,13 +71,14 @@ export class TriangularMazeGridFactory {
         state: MazeBuildState
     ): void {
         const directionAngle: number = previousTemplateCell.center.vectorTo(currentTemplateCell.center).direction;
-        const insertionPoint: Coordinate = this.computePlacementOnTriangularGrid(
+        const insertionPoint: Coordinate = this.shapeStrategy.computeInsertionPointForBranchGrid(
             previousGrid.center,
             directionAngle,
             buildConfig.placementInfo.size
         );
 
-        const currentGrid: Grid = this.createTriangularGrid(
+
+        const currentGrid: Grid = this.createBranchGrid(
             insertionPoint,
             directionAngle,
             buildConfig
@@ -120,7 +106,7 @@ export class TriangularMazeGridFactory {
         }
     }
 
-    private createTriangularGrid(
+    private createBranchGrid(
         gridInsertionPoint: Coordinate,
         angle: number,
         buildConfig: MazeBuildConfig
@@ -138,22 +124,23 @@ export class TriangularMazeGridFactory {
                 stepRight(buildConfig.gridOffsetDistance)
                     .newRotatedVector(angle)
             );
-            const triangleGrid: Grid = this.triangularGridFactory.createGrid({
+
+            const shapedGrid: Grid = this.shapeStrategy.createBranchShapeGrid({
                 insertionPoint: secondInsertionPoint,
-                angle: angle + 30,
+                angle: angle,
                 subdivisions: buildConfig.placementInfo.subdivisions,
                 size: buildConfig.placementInfo.size
             });
 
-            const currentGrid: Grid = distancePiece.mergeWith(triangleGrid);
-            currentGrid.center = triangleGrid.center;
+            const currentGrid: Grid = distancePiece.mergeWith(shapedGrid);
+            currentGrid.center = shapedGrid.center;
             return currentGrid;
 
         } else {
 
-            const currentGrid: Grid = this.triangularGridFactory.createGrid({
+            const currentGrid: Grid = this.shapeStrategy.createBranchShapeGrid({
                 insertionPoint: gridInsertionPoint,
-                angle: angle + 30,
+                angle: angle,
                 subdivisions: buildConfig.placementInfo.subdivisions,
                 size: buildConfig.placementInfo.size
             });
@@ -173,16 +160,5 @@ export class TriangularMazeGridFactory {
         return this.standardGridFactory.createGrid(distancePieceGridProperties);
     }
 
-    private computePlacementOnTriangularGrid(
-        previousGridCenter: Coordinate,
-        angle: number,
-        gridWidth: number
-    ): Coordinate {
-        const gridHeight = (gridWidth * Math.sqrt(3)) / 2;
-        return previousGridCenter.stepToNewCoordinate(
-            stepRight(gridHeight / 3)
-                .thenTake(stepDown(gridWidth / 2))
-                .newRotatedVector(angle)
-        );
-    }
+
 }

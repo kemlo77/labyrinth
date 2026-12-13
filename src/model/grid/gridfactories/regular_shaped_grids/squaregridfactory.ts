@@ -1,7 +1,7 @@
 import { Cell } from '../../../cell/cell';
 import { CellCreatorFactory } from '../../../cell/cellcreatorfactory';
 import { Grid } from '../../grid';
-import { SquareGridAssembler } from '../../gridassemblers/squaregridassembler';
+import { SquareGridAssembler } from '../../gridassemblers/regular_shape_grid_assemblers/squaregridassembler';
 import type { CellCreator, PlacementInfoWithSubdivisions } from '../../../typealiases';
 import type { RegularShapedGridFactory } from './regularshapedgridfactory.interface';
 

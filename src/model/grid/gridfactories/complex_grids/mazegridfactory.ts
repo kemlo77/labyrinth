@@ -1,187 +1,50 @@
-import { Coordinate } from '../../../coordinate';
-import { stepRight, stepDown } from '../../../vector/vectorcreator';
-import { Cell } from '../../../cell/cell';
-import { Grid } from '../../grid';
-import { RectangularGridProperties } from '../rectangular_grids/rectangulargridproperties';
-import { StandardGridFactory } from '../rectangular_grids/standardgridfactory';
-import { SquareGridFactory } from '../regular_shaped_grids/squaregridfactory';
-import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
-
-interface MazeBuildConfig {
-    placementInfo: PlacementInfoWithSubdivisions;
-    cellSize: number;
-    gridOffset: number;
-    gridOffsetDistance: number;
-    endCell: Cell;
-}
-
-interface MazeBuildState {
-    cells: Cell[];
-    startCell: Cell;
-    endCell: Cell;
-}
+import { Coordinate } from "../../../coordinate";
+import type { Grid } from "../../grid";
+import { MazeGridAssembler } from "../../gridassemblers/mazegridassemblers/mazegridassembler";
+import { SquareShapedGridCreatorStrategy } from "../../gridassemblers/mazegridassemblers/squareshapedgridcreatorstrategy";
+import { TriangularShapedGridCreatorStrategy } from "../../gridassemblers/mazegridassemblers/triangularshapedgridcreatorstrategy";
+import { SquareGridFactory } from "../regular_shaped_grids/squaregridfactory";
+import { TriangularGridFactory } from "../regular_shaped_grids/triangulargridfactory";
 
 export class MazeGridFactory {
-    private readonly defaultGridOffset = 2;
 
-    constructor(
-        private readonly standardGridFactory: StandardGridFactory = new StandardGridFactory(),
-        private readonly squareGridFactory: SquareGridFactory = new SquareGridFactory()
-    ) { }
 
-    createGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
-        const templateGrid = this.createTemplateMaze(placementInfo.subdivisions, placementInfo.angle);
-        const seedGrid = this.createSeedGrid(placementInfo);
-
-        const cellSize: number = placementInfo.size / placementInfo.subdivisions;
-        const config: MazeBuildConfig = {
-            placementInfo: placementInfo,
-            cellSize: cellSize,
-            gridOffset: this.defaultGridOffset,
-            gridOffsetDistance: this.defaultGridOffset * cellSize,
-            endCell: templateGrid.endCell,
-        };
-
-        const state: MazeBuildState = {
-            cells: [...seedGrid.allCells],
-            startCell: seedGrid.startCell,
-            endCell: seedGrid.startCell, // Fallback tills endCell nås i trädet
-        };
-
-        for (const neighbour of templateGrid.startCell.connectedNeighbours) {
-            this.appendGridBranch(
-                seedGrid,
-                templateGrid.startCell,
-                neighbour,
-                config,
-                state
-            );
-        }
-
-        return new Grid(state.cells, state.startCell, state.endCell);
-    }
-
-    private createTemplateMaze(numberOfEdgeSegments: number, angle: number): Grid {
-        const templateGrid = this.squareGridFactory.createGrid({
+    createSquareMazeInMazeGrid(insertionPoint: Coordinate, angle: number, numberOfEdgeSegments: number): Grid {
+        const templateGrid = new SquareGridFactory().createGrid({
             insertionPoint: new Coordinate(0, 0),
             angle: angle,
             subdivisions: numberOfEdgeSegments,
             size: 100 // Arbitrary size for the template grid
         });
         templateGrid.generateMaze();
-        return templateGrid;
-    }
 
-    private createSeedGrid(
-        placementInfo: PlacementInfoWithSubdivisions
-    ): Grid {
-        return this.squareGridFactory.createGrid(placementInfo);
-    }
-
-    private appendGridBranch(
-        previousGrid: Grid,
-        previousTemplateCell: Cell,
-        currentTemplateCell: Cell,
-        buildConfig: MazeBuildConfig,
-        state: MazeBuildState
-    ): void {
-        const directionAngle: number = previousTemplateCell.center.vectorTo(currentTemplateCell.center).direction;
-        const insertionPoint: Coordinate = this.computePlacementOnSquareGrid(
-            previousGrid.center,
-            directionAngle,
-            buildConfig.placementInfo.size
-        );
-
-        const currentGrid: Grid = this.createSquareGrid(
+        return new MazeGridAssembler(new SquareShapedGridCreatorStrategy()).createGrid({
             insertionPoint,
-            directionAngle,
-            buildConfig
+            angle: angle,
+            subdivisions: 8,
+            size: 65
+        },
+            templateGrid, 2
         );
-        currentGrid.establishNeighbourRelationsWith(previousGrid);
-
-        if (currentTemplateCell === buildConfig.endCell) {
-            state.endCell = currentGrid.topRightCell;
-        }
-
-        state.cells.push(...currentGrid.allCells);
-
-        const nextTemplateCells = currentTemplateCell.connectedNeighbours.filter(
-            (neighbour) => neighbour !== previousTemplateCell
-        );
-
-        for (const nextCell of nextTemplateCells) {
-            this.appendGridBranch(
-                currentGrid,
-                currentTemplateCell,
-                nextCell,
-                buildConfig,
-                state
-            );
-        }
     }
 
-    private createSquareGrid(
-        gridInsertionPoint: Coordinate,
-        angle: number,
-        buildConfig: MazeBuildConfig
-    ): Grid {
+    createTriangularMazeInMazeGrid(insertionPoint: Coordinate, angle: number, numberOfEdgeSegments: number): Grid {
+        const templateGrid = new TriangularGridFactory().createGrid({
+            insertionPoint: new Coordinate(0, 0),
+            angle: angle,
+            subdivisions: numberOfEdgeSegments,
+            size: 100 // Arbitrary size for the template grid
+        });
+        templateGrid.generateMaze();
 
-        if (buildConfig.gridOffset > 0) {
-
-            const distancePiece: Grid = this.createDistancePieceGrid(
-                gridInsertionPoint,
-                angle,
-                buildConfig
-            );
-
-            const secondInsertionPoint = gridInsertionPoint.stepToNewCoordinate(
-                stepRight(buildConfig.gridOffsetDistance)
-                    .newRotatedVector(angle)
-            );
-            const squareGrid: Grid = this.squareGridFactory.createGrid({
-                insertionPoint: secondInsertionPoint,
-                angle: angle,
-                subdivisions: buildConfig.placementInfo.subdivisions,
-                size: buildConfig.placementInfo.size
-            });
-
-            const currentGrid: Grid = distancePiece.mergeWith(squareGrid);
-            currentGrid.center = squareGrid.center;
-            return currentGrid;
-
-        } else {
-
-            const currentGrid: Grid = this.squareGridFactory.createGrid({
-                insertionPoint: gridInsertionPoint,
-                angle: angle,
-                subdivisions: buildConfig.placementInfo.subdivisions,
-                size: buildConfig.placementInfo.size
-            });
-
-            return currentGrid;
-        }
-    }
-
-    private createDistancePieceGrid(insertionPoint: Coordinate, angle: number, buildConfig: MazeBuildConfig): Grid {
-        const distancePieceGridProperties = new RectangularGridProperties(
+        return new MazeGridAssembler(new TriangularShapedGridCreatorStrategy()).createGrid({
             insertionPoint,
-            buildConfig.gridOffset,
-            buildConfig.placementInfo.subdivisions,
-            buildConfig.cellSize,
-            angle
+            angle: 0,
+            subdivisions: 8,
+            size: 75
+        },
+            templateGrid, 1
         );
-        return this.standardGridFactory.createGrid(distancePieceGridProperties);
     }
 
-    private computePlacementOnSquareGrid(
-        previousGridCenter: Coordinate,
-        angle: number,
-        gridWidth: number
-    ): Coordinate {
-        return previousGridCenter.stepToNewCoordinate(
-            stepRight(gridWidth / 2)
-                .thenTake(stepDown(gridWidth / 2))
-                .newRotatedVector(angle)
-        );
-    }
 }

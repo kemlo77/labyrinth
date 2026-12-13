@@ -1,11 +1,11 @@
-import { Coordinate } from '../../coordinate';
-import { Vector } from '../../vector/vector';
-import { stepRight, stepUp } from '../../vector/vectorcreator';
-import { Cell } from '../../cell/cell';
-import { Grid } from '../grid';
-import type { Region } from '../region';
-import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../typealiases';
-import { GridAssembler } from './gridassembler';
+import { Coordinate } from '../../../coordinate';
+import { Vector } from '../../../vector/vector';
+import { stepRight, stepUp } from '../../../vector/vectorcreator';
+import { Cell } from '../../../cell/cell';
+import { Grid } from '../../grid';
+import type { Region } from '../../region';
+import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../../typealiases';
+import { GridAssembler } from '../gridassembler';
 
 export class SquareGridAssembler<T extends Region<T>> extends GridAssembler<T> {
 

@@ -18,7 +18,6 @@ import { RhomboidGridFactory } from './gridfactories/regular_shaped_grids/rhombo
 import { StarGridFactory } from './gridfactories/complex_grids/stargridfactory';
 import { SierpinskiTriangleGridFactory } from './gridfactories/complex_grids/sierpinskitrianglegridfactory';
 import { SierpinskySquareGridFactory } from './gridfactories/complex_grids/sierpinskysquaregridfactory';
-import { MazeGridFactory } from './gridfactories/complex_grids/mazegridfactory';
 import { TrailGridFactory } from './gridfactories/complex_grids/trailgridfactory';
 import { TiltedTrailGridFactory } from './gridfactories/complex_grids/tiltedtrailgridfactory';
 import { GridFragmentCreatorFactory } from './gridfragments/gridfragmentcreatorfactory';
@@ -26,7 +25,10 @@ import type { SegmentedCellCreator, GridCreator, CellCreator, PlacementInfoWithS
 import { SegmentedCellCreatorFactory } from '../cell/segmentedcellcreatorfactory';
 import type { Cell } from '../cell/cell';
 import { CellCreatorFactory } from '../cell/cellcreatorfactory';
-import { TriangularMazeGridFactory } from './gridfactories/complex_grids/triangularmazegridfactory';
+import { MazeGridAssembler } from './gridassemblers/mazegridassemblers/mazegridassembler';
+import { SquareShapedGridCreatorStrategy } from './gridassemblers/mazegridassemblers/squareshapedgridcreatorstrategy';
+import { TriangularShapedGridCreatorStrategy } from './gridassemblers/mazegridassemblers/triangularshapedgridcreatorstrategy';
+import { MazeGridFactory } from './gridfactories/complex_grids/mazegridfactory';
 
 export class GridSupplier {
 
@@ -188,22 +190,18 @@ export class GridSupplier {
             return new SierpinskySquareGridFactory().createGrid(insertionPoint, 4, 630);
         }
 
-        if (gridType === 'mazeInMaze') {
-            return new MazeGridFactory().createGrid({
-                insertionPoint,
-                angle: 0,
-                subdivisions: 8,
-                size: 65
-            });
+        if (gridType === 'squareMazeInMaze') {
+            //TODO:
+            const angle: number = 0;
+            const numberOfEdgeSegments: number = 8;
+            return new MazeGridFactory().createSquareMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
+
         }
 
         if (gridType === 'triangularMazeInMaze') {
-            return new TriangularMazeGridFactory().createGrid({
-                insertionPoint,
-                angle: 0,
-                subdivisions: 9,
-                size: 75
-            });
+            const angle: number = 0;
+            const numberOfEdgeSegments: number = 8;
+            return new MazeGridFactory().createTriangularMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
         }
 
         if (gridType === 'spiralMaze') {
