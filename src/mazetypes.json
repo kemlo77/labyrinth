@@ -1,0 +1,118 @@
+{
+    "defaultValue": "standard",
+    "groups": [
+        {
+            "label": "Regular",
+            "options": [
+                {
+                    "value": "triangular",
+                    "label": "Triangular"
+                },
+                {
+                    "value": "square",
+                    "label": "Square"
+                },
+                {
+                    "value": "hexagonal",
+                    "label": "Hexagonal"
+                },
+                {
+                    "value": "triakisHexagonal",
+                    "label": "Triakis Hexagon"
+                },
+                {
+                    "value": "kiteHexagonal",
+                    "label": "Kite Hexagon"
+                },
+                {
+                    "value": "halfHexagonsInHexagon",
+                    "label": "Half hexagons in hexagon"
+                },
+                {
+                    "value": "alternateHalfHexagonsInHexagon",
+                    "label": "Alternate half hexagons in hexagon"
+                },
+                {
+                    "value": "rhomboid",
+                    "label": "Rhomboid"
+                }
+            ]
+        },
+        {
+            "label": "Rectangular",
+            "options": [
+                {
+                    "value": "standard",
+                    "label": "Standard"
+                },
+                {
+                    "value": "runningBond",
+                    "label": "Running bond"
+                },
+                {
+                    "value": "hexagons",
+                    "label": "Hexagons"
+                },
+                {
+                    "value": "triangles",
+                    "label": "Triangles"
+                },
+                {
+                    "value": "octagons",
+                    "label": "Octagons"
+                },
+                {
+                    "value": "diagonalSquares",
+                    "label": "Diagonal squares"
+                }
+            ]
+        },
+        {
+            "label": "Complex",
+            "options": [
+                {
+                    "value": "swedishFlag",
+                    "label": "Swedish flag"
+                },
+                {
+                    "value": "starGrid",
+                    "label": "Star"
+                },
+                {
+                    "value": "sierpinskiTriangle",
+                    "label": "Sierpinski triangle"
+                },
+                {
+                    "value": "sierpinskySquare",
+                    "label": "Sierpinsky square"
+                },
+                {
+                    "value": "squareMazeInMaze",
+                    "label": "Square maze in maze"
+                },
+                {
+                    "value": "triangularMazeInMaze",
+                    "label": "Triangular maze in maze"
+                },
+                {
+                    "value": "spiralMaze",
+                    "label": "Spiral Maze"
+                },
+                {
+                    "value": "waveMaze",
+                    "label": "Wave maze"
+                },
+                {
+                    "value": "tiltedSpiralMaze",
+                    "label": "Tilted spiral maze"
+                }
+            ]
+        }
+    ],
+    "standalone": [
+        {
+            "value": "test-grid-fragment",
+            "label": "Test grid fragment"
+        }
+    ]
+}
