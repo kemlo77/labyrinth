@@ -1,5 +1,5 @@
 {
-    "defaultValue": "standard",
+    "defaultValue": "triangularMazeInMaze",
     "groups": [
         {
             "label": "Regular",
@@ -93,6 +93,10 @@
                 {
                     "value": "triangularMazeInMaze",
                     "label": "Triangular maze in maze"
+                },
+                {
+                    "value": "hexaTriMazeInMaze",
+                    "label": "Hexagonal shape for triangular maze in maze"
                 },
                 {
                     "value": "spiralMaze",

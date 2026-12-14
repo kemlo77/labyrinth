@@ -25,9 +25,6 @@ import type { SegmentedCellCreator, GridCreator, CellCreator, PlacementInfoWithS
 import { SegmentedCellCreatorFactory } from '../cell/segmentedcellcreatorfactory';
 import type { Cell } from '../cell/cell';
 import { CellCreatorFactory } from '../cell/cellcreatorfactory';
-import { MazeGridAssembler } from './gridassemblers/mazegridassemblers/mazegridassembler';
-import { SquareShapedGridCreatorStrategy } from './gridassemblers/mazegridassemblers/squareshapedgridcreatorstrategy';
-import { TriangularShapedGridCreatorStrategy } from './gridassemblers/mazegridassemblers/triangularshapedgridcreatorstrategy';
 import { MazeGridFactory } from './gridfactories/complex_grids/mazegridfactory';
 
 export class GridSupplier {
@@ -191,17 +188,24 @@ export class GridSupplier {
         }
 
         if (gridType === 'squareMazeInMaze') {
-            //TODO:
             const angle: number = 0;
             const numberOfEdgeSegments: number = 8;
-            return new MazeGridFactory().createSquareMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
-
+            return new MazeGridFactory()
+                .createSquareMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
         }
 
         if (gridType === 'triangularMazeInMaze') {
             const angle: number = 0;
             const numberOfEdgeSegments: number = 8;
-            return new MazeGridFactory().createTriangularMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
+            return new MazeGridFactory()
+                .createTriangularMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
+        }
+
+        if (gridType === 'hexaTriMazeInMaze') {
+            const angle: number = 0;
+            const numberOfEdgeSegments: number = 5;
+            return new MazeGridFactory()
+                .createHexaTriMazeInMazeGrid(insertionPoint, angle, numberOfEdgeSegments);
         }
 
         if (gridType === 'spiralMaze') {
@@ -230,9 +234,9 @@ export class GridSupplier {
 
     private static getLargeHexagonPlacementInfo(insertionPoint: Coordinate): PlacementInfoWithSubdivisions {
         const numberOfEdgeSegments: number = 9;
-        const lengthOfEdgeSegments: number = 40;
+        const lengthOfEdgeSegments: number = 360;
         const adjustedInsertionPoint: Coordinate =
-            insertionPoint.stepToNewCoordinate(stepRight(numberOfEdgeSegments * lengthOfEdgeSegments / 2));
+            insertionPoint.stepToNewCoordinate(stepRight(lengthOfEdgeSegments / 2));
         return {
             insertionPoint: adjustedInsertionPoint,
             angle: 0,

@@ -34,16 +34,17 @@ export class HexagonGridAssembler<T extends Region<T>> extends GridAssembler<T> 
     ): T[][] {
 
         const angle: number = placementInfo.angle;
-        const regionWidth: number = placementInfo.size;
-        const numberOfEdgeSegments: number = placementInfo.subdivisions;
-        const gridSideWidth: number = numberOfEdgeSegments * regionWidth;
+        const regionWidth: number = placementInfo.size / placementInfo.subdivisions;
         const regionHeight: number = regionWidth * Math.sqrt(3) / 2;
+        const numberOfEdgeSegments: number = placementInfo.subdivisions;
+        const gridSideWidth: number = placementInfo.size;
+
+
         const firstInsertionPoint: Coordinate = placementInfo.insertionPoint;
 
         const stepTriangleHeightUp: Vector = stepUp(regionHeight).newRotatedVector(angle);
         const stepHalfRegionWidthRight: Vector = stepRight(regionWidth / 2).newRotatedVector(angle);
         const stepHalfRegionWidthLeft: Vector = stepLeft(regionWidth / 2).newRotatedVector(angle);
-        const stepRegionWidthRight: Vector = stepRight(regionWidth).newRotatedVector(angle);
         const stepToSecondInsertionPoint: Vector = stepInDirection(120, gridSideWidth).newRotatedVector(angle);
 
         const secondInsertionPoint: Coordinate = firstInsertionPoint.stepToNewCoordinate(stepToSecondInsertionPoint);
