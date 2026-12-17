@@ -1,17 +1,21 @@
 import { Coordinate } from "../../../coordinate";
+import type { SegmentedGridCreator } from "../../../typealiases";
 import type { Grid } from "../../grid";
 import { HexagonalShapedGridCreatorStrategy } from "../../gridassemblers/mazegridassemblers/hexagonalshapegridstrategy";
 import { MazeGridAssembler } from "../../gridassemblers/mazegridassemblers/mazegridassembler";
 import { SquareShapedGridCreatorStrategy } from "../../gridassemblers/mazegridassemblers/squareshapedgridcreatorstrategy";
 import { TriangularShapedGridCreatorStrategy } from "../../gridassemblers/mazegridassemblers/triangularshapedgridcreatorstrategy";
-import { SquareGridFactory } from "../regular_shaped_grids/squaregridfactory";
-import { TriangularGridFactory } from "../regular_shaped_grids/triangulargridfactory";
+import { GridPieceFactory } from "../../gridpieces/gridpiecefactory";
+
 
 export class MazeGridFactory {
 
 
     createSquareMazeInMazeGrid(insertionPoint: Coordinate, angle: number, numberOfEdgeSegments: number): Grid {
-        const templateGrid = new SquareGridFactory().createGrid({
+        const squareGridCreator: SegmentedGridCreator =
+            GridPieceFactory.makeGridCreatorByType('square-grid-piece');
+
+        const templateGrid = squareGridCreator({
             insertionPoint: new Coordinate(0, 0),
             angle: angle,
             subdivisions: numberOfEdgeSegments,
@@ -31,7 +35,10 @@ export class MazeGridFactory {
     }
 
     createTriangularMazeInMazeGrid(insertionPoint: Coordinate, angle: number, numberOfEdgeSegments: number): Grid {
-        const templateGrid = new TriangularGridFactory().createGrid({
+        const triangularGridCreator: SegmentedGridCreator =
+            GridPieceFactory.makeGridCreatorByType('triangular-grid-piece');
+
+        const templateGrid = triangularGridCreator({
             insertionPoint: new Coordinate(0, 0),
             angle: angle,
             subdivisions: numberOfEdgeSegments,
@@ -51,7 +58,10 @@ export class MazeGridFactory {
     }
 
     createHexaTriMazeInMazeGrid(insertionPoint: Coordinate, angle: number, numberOfEdgeSegments: number): Grid {
-        const templateGrid = new TriangularGridFactory().createGrid({
+        const triangularGridCreator: SegmentedGridCreator =
+            GridPieceFactory.makeGridCreatorByType('triangular-grid-piece');
+
+        const templateGrid = triangularGridCreator({
             insertionPoint: new Coordinate(0, 0),
             angle: angle,
             subdivisions: numberOfEdgeSegments,

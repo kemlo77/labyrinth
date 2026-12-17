@@ -1,28 +1,29 @@
 import { Coordinate } from '../../../coordinate';
 import { stepRight, stepDown } from '../../../vector/vectorcreator';
 import { Grid } from '../../grid';
-import { TriangularGridFactory } from '../../gridfactories/regular_shaped_grids/triangulargridfactory';
-import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
+import type { PlacementInfoWithSubdivisions, SegmentedGridCreator } from '../../../typealiases';
 import type { GridShapeCreatorStrategy } from './gridshapecreatorstrategy.interface';
+import { GridPieceFactory } from '../../gridpieces/gridpiecefactory';
 
 
 
 export class TriangularShapedGridCreatorStrategy implements GridShapeCreatorStrategy {
 
     constructor(
-        private readonly triangularGridFactory: TriangularGridFactory = new TriangularGridFactory()
+        private readonly triangularGridCreator: SegmentedGridCreator =
+            GridPieceFactory.makeGridCreatorByType('triangular-grid-piece')
     ) { }
 
     createSeedGrid(
         placementInfo: PlacementInfoWithSubdivisions
     ): Grid {
-        return this.triangularGridFactory.createGrid(placementInfo);
+        return this.triangularGridCreator(placementInfo);
     }
 
     createBranchShapeGrid(
         placementInfo: PlacementInfoWithSubdivisions
     ): Grid {
-        return this.triangularGridFactory.createGrid({ ...placementInfo, angle: placementInfo.angle + 30 });
+        return this.triangularGridCreator({ ...placementInfo, angle: placementInfo.angle + 30 });
     }
 
     computeInsertionPointForBranchGrid(

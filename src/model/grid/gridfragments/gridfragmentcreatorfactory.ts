@@ -5,6 +5,7 @@ import { Cell } from '../../cell/cell';
 import { CellCreatorFactory } from '../../cell/cellcreatorfactory';
 import { Grid } from '../grid';
 import type { GridCreator, CellCreator, PlacementInfo } from '../../typealiases';
+import { log } from '../../../browserlogger';
 
 export class GridFragmentCreatorFactory {
 
@@ -13,6 +14,7 @@ export class GridFragmentCreatorFactory {
     }
 
     static makeGridCreatorByType(gridFragmentType: string): GridCreator {
+        log.debug("GridFragmentCreatorFactory.makeGridCreatorByType called with gridFragmentType: ", gridFragmentType);
         switch (gridFragmentType) {
             case 'single-cell-triangle-grid-fragment':
                 return GridFragmentCreatorFactory.createSingleCellGridFragment;
@@ -89,14 +91,16 @@ export class GridFragmentCreatorFactory {
         );
     }
 
+    static triakisTriangleCellCreator: CellCreator =
+        CellCreatorFactory.makeCellCreator('triakis-triangle-cell');
+
     private static createTriakisGridFragment(placementInfo: PlacementInfo): Grid {
-        const triakisTriangleCellCreator: CellCreator =
-            CellCreatorFactory.makeCellCreator('triakis-triangle-cell');
+
 
         return GridFragmentCreatorFactory.createTriangularGridFragment(
             placementInfo,
             placementInfo.size,
-            triakisTriangleCellCreator
+            GridFragmentCreatorFactory.triakisTriangleCellCreator
         );
     }
 

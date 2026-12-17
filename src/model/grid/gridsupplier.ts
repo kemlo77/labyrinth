@@ -9,23 +9,21 @@ import { Coordinate } from '../coordinate';
 import { RectangularGridProperties } from './gridfactories/rectangular_grids/rectangulargridproperties';
 import { SwedishFlagGridFactory } from './gridfactories/complex_grids/swedishflaggridfactory';
 import { ComplexGridProperties } from './gridfactories/complex_grids/complexgridproperties';
-import { TriangularGridFactory }
-    from './gridfactories/regular_shaped_grids/triangulargridfactory';
-import { SquareGridFactory } from './gridfactories/regular_shaped_grids/squaregridfactory';
 import { LargeHexagonGridFactory } from './gridfactories/regular_shaped_grids/largehexagongridfactory';
 import { stepRight } from '../vector/vectorcreator';
-import { RhomboidGridFactory } from './gridfactories/regular_shaped_grids/rhomboidgridfactory';
 import { StarGridFactory } from './gridfactories/complex_grids/stargridfactory';
 import { SierpinskiTriangleGridFactory } from './gridfactories/complex_grids/sierpinskitrianglegridfactory';
 import { SierpinskySquareGridFactory } from './gridfactories/complex_grids/sierpinskysquaregridfactory';
 import { TrailGridFactory } from './gridfactories/complex_grids/trailgridfactory';
 import { TiltedTrailGridFactory } from './gridfactories/complex_grids/tiltedtrailgridfactory';
 import { GridFragmentCreatorFactory } from './gridfragments/gridfragmentcreatorfactory';
-import type { SegmentedCellCreator, GridCreator, CellCreator, PlacementInfoWithSubdivisions } from '../typealiases';
+import type { SegmentedCellCreator, GridCreator, CellCreator, PlacementInfoWithSubdivisions, SegmentedGridCreator } from '../typealiases';
 import { SegmentedCellCreatorFactory } from '../cell/segmentedcellcreatorfactory';
 import type { Cell } from '../cell/cell';
 import { CellCreatorFactory } from '../cell/cellcreatorfactory';
 import { MazeGridFactory } from './gridfactories/complex_grids/mazegridfactory';
+import { GridPieceFactory } from './gridpieces/gridpiecefactory';
+import { log } from '../../browserlogger'
 
 export class GridSupplier {
 
@@ -34,6 +32,8 @@ export class GridSupplier {
     }
 
     static getGrid(gridType: string): Grid {
+        log.debug("GridSupplier.getGrid() called with gridType: ", gridType);
+
 
         const insertionPoint: Coordinate = new Coordinate(15, 15);
         const testInsertionPoint: Coordinate = new Coordinate(0, 0);
@@ -74,7 +74,9 @@ export class GridSupplier {
         }
 
         if (gridType === 'triangular') {
-            return new TriangularGridFactory().createGrid({
+            const triangularGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('triangular-grid-piece');
+            return triangularGridCreator({
                 insertionPoint: insertionPoint,
                 angle: 0,
                 subdivisions: 24,
@@ -83,7 +85,9 @@ export class GridSupplier {
         }
 
         if (gridType === 'square') {
-            return new SquareGridFactory().createGrid({
+            const squareGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('square-grid-piece');
+            return squareGridCreator({
                 insertionPoint: insertionPoint,
                 angle: 0,
                 subdivisions: 20,
@@ -91,19 +95,31 @@ export class GridSupplier {
             });
         }
 
-
+        if (gridType === 'rhomboid') {
+            const rhomboidGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('rhomboid-grid-piece');
+            return rhomboidGridCreator({
+                insertionPoint: insertionPoint,
+                size: 650,
+                subdivisions: 21,
+                angle: 0
+            });
+        }
 
         if (gridType === 'hexagonal') {
             const gridPlacementInfo: PlacementInfoWithSubdivisions =
                 this.getLargeHexagonPlacementInfo(insertionPoint);
-            return new LargeHexagonGridFactory()
-                .createGridWithNamedCellElements(gridPlacementInfo, 'equilateral-triangular-cell');
+            const hexagonalGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('hexagonal-grid-piece');
+            return hexagonalGridCreator(gridPlacementInfo);
         }
 
         if (gridType === 'triakisHexagonal') {
-            const gridPlacementInfo: PlacementInfoWithSubdivisions = this.getLargeHexagonPlacementInfo(insertionPoint);
-            return new LargeHexagonGridFactory()
-                .createGridWithNamedGridElements(gridPlacementInfo, 'triakis-triangle-grid-fragment');
+            const gridPlacementInfo: PlacementInfoWithSubdivisions =
+                this.getLargeHexagonPlacementInfo(insertionPoint);
+            const hexagonalGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('triakis-hexagonal-grid-piece');
+            return hexagonalGridCreator(gridPlacementInfo);
         }
 
         if (gridType === 'kiteHexagonal') {
@@ -125,15 +141,6 @@ export class GridSupplier {
                     'reversed-half-hexagon-triangle-grid-fragment',
                     'half-hexagon-triangle-grid-fragment'
                 );
-        }
-
-        if (gridType === 'rhomboid') {
-            return new RhomboidGridFactory().createGrid({
-                insertionPoint: insertionPoint,
-                size: 650,
-                subdivisions: 21,
-                angle: 0
-            });
         }
 
 

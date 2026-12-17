@@ -1,3 +1,5 @@
+import { log } from "../browserlogger";
+
 export class MatrixOperations {
 
     private constructor() {
@@ -18,11 +20,11 @@ export class MatrixOperations {
     }
 
     static printMatrix<Type>(matrix: Type[][], functionToPrint: (cell: Type) => number): void {
-        console.log('');
+        log.info('');
         matrix.forEach(column => {
-            console.log('\t' + column.map(cell => functionToPrint(cell)).join(', '));
+            log.info('\t' + column.map(cell => functionToPrint(cell)).join(', '));
         });
-        console.log('');
+        log.info('');
     }
 
 }

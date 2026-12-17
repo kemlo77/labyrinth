@@ -10,6 +10,7 @@ import {
     LIGHT_GRAY_COLOR
 } from './canvaspainter';
 import { Border } from '../model/cell/border';
+import { log } from '../browserlogger';
 
 export class View implements Observer {
 
@@ -97,7 +98,7 @@ export class View implements Observer {
         try {
             this._canvasPainter.drawFilledCircle(this._model.grid.center, 10, LIGHT_RED_COLOR);
         } catch {
-            //console.log('Grid center is not defined');
+            log.error('Grid center is not defined');
         }
     }
 

@@ -13,6 +13,7 @@ import {
 import type { CellCreator, PlacementInfo } from '../typealiases';
 import { Cell } from './cell';
 import { CellBuilder } from './cellbuilder';
+import { log } from '../../browserlogger';
 
 export class CellCreatorFactory {
 
@@ -22,6 +23,7 @@ export class CellCreatorFactory {
 
 
     static makeCellCreator(cellType: string): CellCreator {
+        log.debug("CellCreatorFactory.makeCellCreator called with cellType: ", cellType);
         switch (cellType) {
             case 'equilateral-triangular-cell':
                 return CellCreatorFactory.crateEquilateralTriangleCell;

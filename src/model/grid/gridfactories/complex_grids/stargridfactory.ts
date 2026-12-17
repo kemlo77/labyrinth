@@ -1,7 +1,7 @@
 import { Coordinate } from '../../../coordinate';
-import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
+import type { PlacementInfoWithSubdivisions, SegmentedGridCreator } from '../../../typealiases';
 import { Grid } from '../../grid';
-import { RhomboidGridFactory } from '../regular_shaped_grids/rhomboidgridfactory';
+import { GridPieceFactory } from '../../gridpieces/gridpiecefactory';
 import type { ComplexGridFactory } from './complexgridfactory.interface';
 import { ComplexGridProperties } from './complexgridproperties';
 
@@ -32,6 +32,8 @@ export class StarGridFactory implements ComplexGridFactory {
     private createRhombusGrid(
         placementInfo: PlacementInfoWithSubdivisions,
     ): Grid {
-        return new RhomboidGridFactory().createGrid(placementInfo);
+        const rhomboidGridCreator: SegmentedGridCreator =
+            GridPieceFactory.makeGridCreatorByType('rhomboid-grid-piece');
+        return rhomboidGridCreator(placementInfo);
     }
 }

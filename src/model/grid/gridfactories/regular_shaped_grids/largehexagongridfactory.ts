@@ -4,23 +4,11 @@ import { Grid } from '../../grid';
 import { HexagonGridAssembler } from '../../gridassemblers/regular_shape_grid_assemblers/hexagongridassembler';
 import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../../typealiases';
 import { GridFragmentCreatorFactory } from '../../gridfragments/gridfragmentcreatorfactory';
-import type { RegularShapedGridFactory } from './regularshapedgridfactory.interface';
 
-export class LargeHexagonGridFactory implements RegularShapedGridFactory {
+export class LargeHexagonGridFactory {
 
-    createGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
-
-        const triangleWithPointyTopCreator: RegionCreator<Cell> =
-            CellCreatorFactory.makeCellCreator('equilateral-triangular-cell');
-        const triangleWithPointyBottomCreator: RegionCreator<Cell> =
-            CellCreatorFactory.makeCellCreator('equilateral-triangular-cell');
-
-        return new HexagonGridAssembler<Cell>().createGrid(
-            placementInfo,
-            triangleWithPointyTopCreator,
-            triangleWithPointyBottomCreator
-        );
-    }
+    //TODO: Vad ska jag göra med den här klassen? 
+    // Allt den gör är att anropa en GridAssembler
 
     createGridWithNamedCellElements(placementInfo: PlacementInfoWithSubdivisions,
         pointyTopTriangle: string, pointyBottomTriangle?: string): Grid {

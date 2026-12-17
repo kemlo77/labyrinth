@@ -1,28 +1,29 @@
 import { Coordinate } from '../../../coordinate';
 import { stepRight, stepDown } from '../../../vector/vectorcreator';
 import { Grid } from '../../grid';
-import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
+import type { PlacementInfoWithSubdivisions, SegmentedGridCreator } from '../../../typealiases';
 import type { GridShapeCreatorStrategy } from './gridshapecreatorstrategy.interface';
-import { LargeHexagonGridFactory } from '../../gridfactories/regular_shaped_grids/largehexagongridfactory';
+import { GridPieceFactory } from '../../gridpieces/gridpiecefactory';
 
 
 
 export class HexagonalShapedGridCreatorStrategy implements GridShapeCreatorStrategy {
 
     constructor(
-        private readonly hexagonalGridFactory: LargeHexagonGridFactory = new LargeHexagonGridFactory()
+        private readonly hexagonalGridCreator: SegmentedGridCreator =
+            GridPieceFactory.makeGridCreatorByType('hexagonal-grid-piece')
     ) { }
 
     createSeedGrid(
         placementInfo: PlacementInfoWithSubdivisions
     ): Grid {
-        return this.hexagonalGridFactory.createGrid(placementInfo);
+        return this.hexagonalGridCreator(placementInfo);
     }
 
     createBranchShapeGrid(
         placementInfo: PlacementInfoWithSubdivisions
     ): Grid {
-        return this.hexagonalGridFactory.createGrid({ ...placementInfo, angle: placementInfo.angle - 30 });
+        return this.hexagonalGridCreator({ ...placementInfo, angle: placementInfo.angle - 30 });
     }
 
     computeInsertionPointForBranchGrid(

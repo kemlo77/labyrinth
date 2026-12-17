@@ -1,27 +1,28 @@
 import { Coordinate } from '../../../coordinate';
 import { stepRight, stepDown } from '../../../vector/vectorcreator';
 import { Grid } from '../../grid';
-import { SquareGridFactory } from '../../gridfactories/regular_shaped_grids/squaregridfactory';
-import type { PlacementInfoWithSubdivisions } from '../../../typealiases';
+import type { PlacementInfoWithSubdivisions, SegmentedGridCreator } from '../../../typealiases';
 import type { GridShapeCreatorStrategy } from './gridshapecreatorstrategy.interface';
+import { GridPieceFactory } from '../../gridpieces/gridpiecefactory';
 
 
 export class SquareShapedGridCreatorStrategy implements GridShapeCreatorStrategy {
 
     constructor(
-        private readonly squareGridFactory: SquareGridFactory = new SquareGridFactory()
+        private readonly squareGridCreator: SegmentedGridCreator = 
+            GridPieceFactory.makeGridCreatorByType('square-grid-piece')
     ) { }
 
     createSeedGrid(
         placementInfo: PlacementInfoWithSubdivisions
     ): Grid {
-        return this.squareGridFactory.createGrid(placementInfo);
+        return this.squareGridCreator(placementInfo);
     }
 
     createBranchShapeGrid(
         placementInfo: PlacementInfoWithSubdivisions
     ): Grid {
-        return this.squareGridFactory.createGrid(placementInfo);
+        return this.squareGridCreator(placementInfo);
     }
 
     computeInsertionPointForBranchGrid(
