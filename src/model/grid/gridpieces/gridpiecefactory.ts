@@ -7,7 +7,8 @@ import { HexagonGridAssembler } from "../gridassemblers/regular_shape_grid_assem
 import { RhomboidGridAssembler } from "../gridassemblers/regular_shape_grid_assemblers/rhomboidgridassembler";
 import { SquareGridAssembler } from "../gridassemblers/regular_shape_grid_assemblers/squaregridassembler";
 import { TriangularGridAssembler } from "../gridassemblers/regular_shape_grid_assemblers/triangulargridassembler";
-import { GridFragmentCreatorFactory } from "../gridfragments/gridfragmentcreatorfactory";
+import { SquareGridFragmentCreatorFactory } from "../gridfragments/squaregridfragmentcreatorfactory";
+import { TriangularGridFragmentCreatorFactory } from "../gridfragments/triangulargridfragmentcreatorfactory";
 
 export class GridPieceFactory {
 
@@ -22,6 +23,10 @@ export class GridPieceFactory {
                 return GridPieceFactory.createTriangularGridFragment;
             case 'square-grid-piece':
                 return GridPieceFactory.createSquareGrid;
+            case 'alternating-square-grid-piece':
+                return GridPieceFactory.createAlternatingSquareGrid;
+            case 'experimental-square-grid-piece':
+                return GridPieceFactory.createExperimentalSquareGrid;
             case 'rhomboid-grid-piece':
                 return GridPieceFactory.createRhomboidGrid;
             case 'hexagonal-grid-piece':
@@ -54,6 +59,32 @@ export class GridPieceFactory {
         );
     }
 
+    private static createAlternatingSquareGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
+        const squareGridCreator1: RegionCreator<Grid> =
+            SquareGridFragmentCreatorFactory.makeGridCreatorByType('diagonal-divided-square-grid-fragment');
+        const squareGridCreator2: RegionCreator<Grid> =
+            SquareGridFragmentCreatorFactory.makeGridCreatorByType('alternate-diagonal-divided-square-grid-fragment');
+
+        return new SquareGridAssembler<Grid>().createGrid(
+            placementInfo,
+            squareGridCreator1,
+            squareGridCreator2
+        );
+    }
+
+    private static createExperimentalSquareGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
+        const squareGridCreator1: RegionCreator<Grid> =
+            SquareGridFragmentCreatorFactory.makeGridCreatorByType('inner-square-square-grid-fragment');
+        const squareGridCreator2: RegionCreator<Grid> =
+            SquareGridFragmentCreatorFactory.makeGridCreatorByType('single-cell-square-grid-fragment');
+
+        return new SquareGridAssembler<Grid>().createGrid(
+            placementInfo,
+            squareGridCreator1,
+            squareGridCreator2
+        );
+    }
+
     private static createRhomboidGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
         const rhombusCellCreator: RegionCreator<Cell> =
             CellCreatorFactory.makeCellCreator('rhombus-cell');
@@ -77,7 +108,7 @@ export class GridPieceFactory {
 
     private static createTriakisHexagonalGrid(placementInfo: PlacementInfoWithSubdivisions): Grid {
         const triangleCreator: RegionCreator<Grid> =
-            GridFragmentCreatorFactory.makeGridCreatorByType('triakis-triangle-grid-fragment');
+            TriangularGridFragmentCreatorFactory.makeGridCreatorByType('triakis-triangle-grid-fragment');
 
         return new HexagonGridAssembler<Grid>().createGrid(
             placementInfo,

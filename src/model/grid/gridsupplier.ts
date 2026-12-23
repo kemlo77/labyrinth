@@ -16,7 +16,7 @@ import { SierpinskiTriangleGridFactory } from './gridfactories/complex_grids/sie
 import { SierpinskySquareGridFactory } from './gridfactories/complex_grids/sierpinskysquaregridfactory';
 import { TrailGridFactory } from './gridfactories/complex_grids/trailgridfactory';
 import { TiltedTrailGridFactory } from './gridfactories/complex_grids/tiltedtrailgridfactory';
-import { GridFragmentCreatorFactory } from './gridfragments/gridfragmentcreatorfactory';
+import { TriangularGridFragmentCreatorFactory } from './gridfragments/triangulargridfragmentcreatorfactory';
 import type { SegmentedCellCreator, GridCreator, CellCreator, PlacementInfoWithSubdivisions, SegmentedGridCreator } from '../typealiases';
 import { SegmentedCellCreatorFactory } from '../cell/segmentedcellcreatorfactory';
 import type { Cell } from '../cell/cell';
@@ -24,6 +24,7 @@ import { CellCreatorFactory } from '../cell/cellcreatorfactory';
 import { MazeGridFactory } from './gridfactories/complex_grids/mazegridfactory';
 import { GridPieceFactory } from './gridpieces/gridpiecefactory';
 import { log } from '../../browserlogger'
+import { SquareGridFragmentCreatorFactory } from './gridfragments/squaregridfragmentcreatorfactory';
 
 export class GridSupplier {
 
@@ -46,10 +47,10 @@ export class GridSupplier {
 
         if (gridType === 'test-cell') {
             const cellCreator: CellCreator = CellCreatorFactory
-                .makeCellCreator('bottom-half-hexagonal-cell');
+                .makeCellCreator('trapezoid-part-octagon-cell');
             const cell: Cell = cellCreator({
                 insertionPoint: new Coordinate(300, 200),
-                angle: 20,
+                angle: 0,
                 size: 200
             });
             return Grid.fromSingleCell(cell);
@@ -68,9 +69,14 @@ export class GridSupplier {
         }
 
         if (gridType === 'test-grid-fragment') {
-            const createGridFragment: GridCreator =
-                GridFragmentCreatorFactory.makeGridCreatorByType('triakis-triangle-grid-fragment');
-            return createGridFragment({ insertionPoint: insertionPoint, angle: 0, size: 200 });
+            // const createTriangularGridFragment: GridCreator =
+            //     TriangularGridFragmentCreatorFactory.makeGridCreatorByType('triakis-triangle-grid-fragment');
+            // return createTriangularGridFragment({ insertionPoint: insertionPoint, angle: 0, size: 200 });
+
+            const createSquareGridFragment: GridCreator =
+                SquareGridFragmentCreatorFactory.makeGridCreatorByType('inner-square-square-grid-fragment');
+            return createSquareGridFragment({ insertionPoint: insertionPoint, angle: 0, size: 200 });
+
         }
 
         if (gridType === 'triangular') {
@@ -87,6 +93,28 @@ export class GridSupplier {
         if (gridType === 'square') {
             const squareGridCreator: SegmentedGridCreator =
                 GridPieceFactory.makeGridCreatorByType('square-grid-piece');
+            return squareGridCreator({
+                insertionPoint: insertionPoint,
+                angle: 0,
+                subdivisions: 20,
+                size: 600
+            });
+        }
+
+        if (gridType === 'alternating-square') {
+            const squareGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('alternating-square-grid-piece');
+            return squareGridCreator({
+                insertionPoint: insertionPoint,
+                angle: 0,
+                subdivisions: 20,
+                size: 600
+            });
+        }
+
+        if (gridType === 'experimental-square') {
+            const squareGridCreator: SegmentedGridCreator =
+                GridPieceFactory.makeGridCreatorByType('experimental-square-grid-piece');
             return squareGridCreator({
                 insertionPoint: insertionPoint,
                 angle: 0,

@@ -2,10 +2,11 @@ import { Coordinate } from '../../../coordinate';
 import { Vector } from '../../../vector/vector';
 import { stepInDirection, stepRight } from '../../../vector/vectorcreator';
 import { Cell } from '../../../cell/cell';
-import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../../typealiases';
+import type { PlacementInfoWithSubdivisions, RegionCreator, SimpleRegionCreator } from '../../../typealiases';
 import { Grid } from '../../grid';
 import { GridAssembler } from '../gridassembler';
 import type { Region } from '../../region';
+import { RectangularGridAssembler } from './rectangulargridassembler';
 
 
 export class RhomboidGridAssembler<T extends Region<T>> extends GridAssembler<T> {
@@ -14,55 +15,28 @@ export class RhomboidGridAssembler<T extends Region<T>> extends GridAssembler<T>
         placementInfo: PlacementInfoWithSubdivisions,
         rhombusCreator: RegionCreator<T>
     ): Grid {
-        const regionGrid: T[][] = this.createRegionMatrix(placementInfo, rhombusCreator);
-        this.establishNeighbourRelationsInGrid(regionGrid);
-
-        const cells: Cell[] = regionGrid.flatMap(row => row.map(region => region.getCells())).flat();
-        const startCell: Cell = cells[0];
-        const endCell: Cell = cells[cells.length - 1];
-
-        const center: Coordinate = this.calculateGridCenter(placementInfo);
-
-        return new Grid(cells, startCell, endCell, center);
-    }
-
-
-
-    private createRegionMatrix(
-        placementInfo: PlacementInfoWithSubdivisions,
-        rhombusCreator: RegionCreator<T>
-    ): T[][] {
         const sideLength: number = placementInfo.size / placementInfo.subdivisions;
-        const columnStep: Vector = stepRight(sideLength).newRotatedVector(placementInfo.angle);
-        const rowStep: Vector = stepInDirection(60, sideLength).newRotatedVector(placementInfo.angle);
-        const firstRegionInsertionPoint: Coordinate = placementInfo.insertionPoint;
 
-        const regionColumns: T[][] = [];
-        const segmentsPerSide: number = placementInfo.subdivisions;
-        for (let columnIndex: number = 0; columnIndex < segmentsPerSide; columnIndex++) {
-            const columnInsertionPoint: Coordinate =
-                firstRegionInsertionPoint.stepToNewCoordinate(columnStep.times(columnIndex));
-            const regionSequence: T[] =
-                this.createSequenceOfRegions(
-                    { insertionPoint: columnInsertionPoint, angle: placementInfo.angle, size: sideLength },
-                    rowStep,
-                    segmentsPerSide,
-                    rhombusCreator
-                );
-            regionColumns.push(regionSequence);
+        const simpleRhombusRegionCreator: SimpleRegionCreator<T> = (insertionPoint: Coordinate) => {
+            return rhombusCreator({
+                insertionPoint: insertionPoint,
+                angle: placementInfo.angle,
+                size: sideLength
+            });
         }
 
-        return regionColumns;
-    }
+        const rectangularGridAssembler: RectangularGridAssembler<T> = new RectangularGridAssembler<T>();
 
-    private calculateGridCenter(placementInfo: PlacementInfoWithSubdivisions): Coordinate {
-        console.log('Calculating grid center for rhomboid grid... TODO: Implement this method properly.');
-        return new Coordinate(0, 0); // Placeholder implementation
-    }
+        return rectangularGridAssembler.createGrid(
+            placementInfo.insertionPoint,
+            stepRight(sideLength).newRotatedVector(placementInfo.angle),
+            stepInDirection(60, sideLength).newRotatedVector(placementInfo.angle),
+            placementInfo.subdivisions,
+            placementInfo.subdivisions,
+            simpleRhombusRegionCreator,
+            simpleRhombusRegionCreator
+        );
 
-    private establishNeighbourRelationsInGrid(regionMatrix: T[][]): void {
-        this.establishNeighbourRelationsInRows(regionMatrix);
-        this.establishNeighbourRelationsInColumns(regionMatrix);
     }
 
 }

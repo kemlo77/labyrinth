@@ -7,7 +7,7 @@ import { Grid } from '../grid';
 import type { GridCreator, CellCreator, PlacementInfo } from '../../typealiases';
 import { log } from '../../../browserlogger';
 
-export class GridFragmentCreatorFactory {
+export class TriangularGridFragmentCreatorFactory {
 
     private constructor() {
         throw new Error('This class cannot be instantiated');
@@ -17,15 +17,15 @@ export class GridFragmentCreatorFactory {
         log.debug("GridFragmentCreatorFactory.makeGridCreatorByType called with gridFragmentType: ", gridFragmentType);
         switch (gridFragmentType) {
             case 'single-cell-triangle-grid-fragment':
-                return GridFragmentCreatorFactory.createSingleCellGridFragment;
+                return TriangularGridFragmentCreatorFactory.createSingleCellGridFragment;
             case 'kite-triangle-grid-fragment':
-                return GridFragmentCreatorFactory.createKiteGridFragment;
+                return TriangularGridFragmentCreatorFactory.createKiteGridFragment;
             case 'triakis-triangle-grid-fragment':
-                return GridFragmentCreatorFactory.createTriakisGridFragment;
+                return TriangularGridFragmentCreatorFactory.createTriakisGridFragment;
             case 'half-hexagon-triangle-grid-fragment':
-                return GridFragmentCreatorFactory.createHalfHexagonGridFragment;
+                return TriangularGridFragmentCreatorFactory.createHalfHexagonGridFragment;
             case 'reversed-half-hexagon-triangle-grid-fragment':
-                return GridFragmentCreatorFactory.createReversedHalfHexagonGridFragment;
+                return TriangularGridFragmentCreatorFactory.createReversedHalfHexagonGridFragment;
             default:
                 throw new Error('Unknown grid fragment type');
         }
@@ -44,7 +44,7 @@ export class GridFragmentCreatorFactory {
         const halfHexagonalCellCreator: CellCreator =
             CellCreatorFactory.makeCellCreator('half-hexagonal-cell');
 
-        return GridFragmentCreatorFactory.createTriangularGridFragment(
+        return TriangularGridFragmentCreatorFactory.createTriangularGridFragment(
             placementInfo,
             cellBaseWidth,
             halfHexagonalCellCreator
@@ -59,7 +59,7 @@ export class GridFragmentCreatorFactory {
             CellCreatorFactory.makeCellCreator('half-hexagonal-cell');
 
         const { leftCorner, rightCorner, topCorner, gridCenter } =
-            GridFragmentCreatorFactory.calculateTrianglePoints(placementInfo);
+            TriangularGridFragmentCreatorFactory.calculateTrianglePoints(placementInfo);
 
         const rightCellInsertionPoint: Coordinate =
             leftCorner.stepToNewCoordinate(stepInDirection(angle, cellBaseWidth / 2));
@@ -72,9 +72,9 @@ export class GridFragmentCreatorFactory {
         const topCell: Cell = halfHexagonalCellCreator({ insertionPoint: topCellInsertionPoint, angle: angle + 120, size: cellBaseWidth });
         const leftCell: Cell = halfHexagonalCellCreator({ insertionPoint: leftCellInsertionPoint, angle: angle + 240, size: cellBaseWidth });
 
-        GridFragmentCreatorFactory.establishNeighbourRelationsBetweenCells(rightCell, topCell, leftCell);
+        TriangularGridFragmentCreatorFactory.establishNeighbourRelationsBetweenCells(rightCell, topCell, leftCell);
 
-        return GridFragmentCreatorFactory.createGrid(rightCell, topCell, leftCell, gridCenter);
+        return TriangularGridFragmentCreatorFactory.createGrid(rightCell, topCell, leftCell, gridCenter);
 
     }
 
@@ -84,7 +84,7 @@ export class GridFragmentCreatorFactory {
         const kiteCellCreator: CellCreator =
             CellCreatorFactory.makeCellCreator('kite-cell');
 
-        return GridFragmentCreatorFactory.createTriangularGridFragment(
+        return TriangularGridFragmentCreatorFactory.createTriangularGridFragment(
             placementInfo,
             cellBaseWidth,
             kiteCellCreator
@@ -97,25 +97,25 @@ export class GridFragmentCreatorFactory {
     private static createTriakisGridFragment(placementInfo: PlacementInfo): Grid {
 
 
-        return GridFragmentCreatorFactory.createTriangularGridFragment(
+        return TriangularGridFragmentCreatorFactory.createTriangularGridFragment(
             placementInfo,
             placementInfo.size,
-            GridFragmentCreatorFactory.triakisTriangleCellCreator
+            TriangularGridFragmentCreatorFactory.triakisTriangleCellCreator
         );
     }
 
     private static createTriangularGridFragment(placementInfo: PlacementInfo, sideLength: number, cellCreator: CellCreator): Grid {
         const { leftCorner, rightCorner, topCorner, gridCenter } =
-            GridFragmentCreatorFactory.calculateTrianglePoints(placementInfo);
+            TriangularGridFragmentCreatorFactory.calculateTrianglePoints(placementInfo);
         const angle = placementInfo.angle;
 
         const leftCell: Cell = cellCreator({ insertionPoint: leftCorner, angle: angle, size: sideLength });
         const rightCell: Cell = cellCreator({ insertionPoint: rightCorner, angle: angle + 120, size: sideLength });
         const topCell: Cell = cellCreator({ insertionPoint: topCorner, angle: angle + 240, size: sideLength });
 
-        GridFragmentCreatorFactory.establishNeighbourRelationsBetweenCells(leftCell, rightCell, topCell);
+        TriangularGridFragmentCreatorFactory.establishNeighbourRelationsBetweenCells(leftCell, rightCell, topCell);
 
-        return GridFragmentCreatorFactory.createGrid(leftCell, rightCell, topCell, gridCenter);
+        return TriangularGridFragmentCreatorFactory.createGrid(leftCell, rightCell, topCell, gridCenter);
     }
 
     private static calculateTrianglePoints(placementInfo: PlacementInfo): TrianglePoints {

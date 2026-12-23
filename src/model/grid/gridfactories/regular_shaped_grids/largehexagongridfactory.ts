@@ -3,7 +3,7 @@ import { CellCreatorFactory } from '../../../cell/cellcreatorfactory';
 import { Grid } from '../../grid';
 import { HexagonGridAssembler } from '../../gridassemblers/regular_shape_grid_assemblers/hexagongridassembler';
 import type { PlacementInfoWithSubdivisions, RegionCreator } from '../../../typealiases';
-import { GridFragmentCreatorFactory } from '../../gridfragments/gridfragmentcreatorfactory';
+import { TriangularGridFragmentCreatorFactory } from '../../gridfragments/triangulargridfragmentcreatorfactory';
 
 export class LargeHexagonGridFactory {
 
@@ -35,10 +35,10 @@ export class LargeHexagonGridFactory {
         }
 
         const triangleWithPointyTopCreator: RegionCreator<Grid> =
-            GridFragmentCreatorFactory.makeGridCreatorByType(pointyTopTriangle)
+            TriangularGridFragmentCreatorFactory.makeGridCreatorByType(pointyTopTriangle)
 
         const triangleWithPointyBottomCreator: RegionCreator<Grid> =
-            GridFragmentCreatorFactory.makeGridCreatorByType(pointyBottomTriangle)
+            TriangularGridFragmentCreatorFactory.makeGridCreatorByType(pointyBottomTriangle)
 
         return new HexagonGridAssembler<Grid>().createGrid(
             placementInfo,

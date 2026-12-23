@@ -24,4 +24,5 @@ export type SimpleGridCreator = (newInsertionPoint: Coordinate) => Grid;
 export type GridCreator = (placementInfo: PlacementInfo) => Grid;
 export type SegmentedGridCreator = (placementInfo: PlacementInfoWithSubdivisions) => Grid;
 
+export type SimpleRegionCreator<T extends Region<T>> = (insertionPoint: Coordinate) => T;
 export type RegionCreator<T extends Region<T>> = (placementInfo: PlacementInfo) => T;

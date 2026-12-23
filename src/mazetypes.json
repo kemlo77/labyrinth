@@ -13,6 +13,14 @@
                     "label": "Square"
                 },
                 {
+                    "value": "alternating-square",
+                    "label": "Alternating square"
+                },
+                {
+                    "value": "experimental-square",
+                    "label": "Experimental square"
+                },
+                {
                     "value": "hexagonal",
                     "label": "Hexagonal"
                 },

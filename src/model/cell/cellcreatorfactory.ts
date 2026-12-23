@@ -66,6 +66,8 @@ export class CellCreatorFactory {
                 return CellCreatorFactory.createSemiOctagonalSemiSquareCell;
             case 'octagonal-cell':
                 return CellCreatorFactory.createOctagonalCell;
+            case 'trapezoid-part-octagon-cell':
+                return CellCreatorFactory.createTrapezoidPartOctagonCell;
 
             default: throw new Error('Unknown cell type: ' + cellType);
         }
@@ -405,6 +407,24 @@ export class CellCreatorFactory {
             return cell;
         }
         return cell.rotateAroundCoordinate(placementInfo.angle, placementInfo.insertionPoint);
+
+    }
+
+    private static createTrapezoidPartOctagonCell(placementInfo: PlacementInfo): Cell {
+        const baseWidth: number = placementInfo.size;
+        const octagonSideLength: number = baseWidth / (1 + Math.SQRT2);
+
+        const center: Coordinate =
+            placementInfo.insertionPoint.stepToNewCoordinate(stepRight(baseWidth / 2)
+                .thenTake(stepUp(octagonSideLength / (Math.SQRT2 * 2))));
+        return new CellBuilder()
+            .setStartingPoint(placementInfo.insertionPoint)
+            .addStepToNextVertice(stepRight(baseWidth))
+            .addStepToNextVertice(stepInDirection(135, octagonSideLength))
+            .addStepToNextVertice(stepLeft(octagonSideLength))
+            .defineCenter(center)
+            .rotateAroundStartingPoint(placementInfo.angle)
+            .build();
 
     }
 

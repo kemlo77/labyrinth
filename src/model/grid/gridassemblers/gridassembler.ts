@@ -2,7 +2,7 @@ import { MatrixOperations } from '../../../service/matrixoperations';
 import { Coordinate } from '../../coordinate';
 import { Vector } from '../../vector/vector';
 import type { Region } from '../region';
-import type { RegionCreator, PlacementInfo } from '../../typealiases';
+import type { RegionCreator, PlacementInfo, SimpleRegionCreator } from '../../typealiases';
 import { stepInDirection, stepRight, stepUp } from '../../vector/vectorcreator';
 
 
@@ -20,6 +20,23 @@ export abstract class GridAssembler<T extends Region<T>> {
             currentPlacement.insertionPoint =
                 placementInfo.insertionPoint.stepToNewCoordinate(step.times(stepNumber));
             const newRegion: T = regionCreator(currentPlacement);
+            regionSequence.push(newRegion);
+        }
+        return regionSequence;
+    }
+
+    protected createSequenceOfAlternatingRegions(
+        insertionPoint: Coordinate,
+        step: Vector,
+        regionsToCreate: number,
+        regionCreator1: SimpleRegionCreator<T>,
+        regionCreator2: SimpleRegionCreator<T>
+    ): T[] {
+        const regionSequence: T[] = [];
+        for (let stepNumber: number = 0; stepNumber < regionsToCreate; stepNumber++) {
+            let newInsertionPoint: Coordinate =
+                insertionPoint.stepToNewCoordinate(step.times(stepNumber));
+            const newRegion: T = (stepNumber % 2 === 0) ? regionCreator1(newInsertionPoint) : regionCreator2(newInsertionPoint);
             regionSequence.push(newRegion);
         }
         return regionSequence;
